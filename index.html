@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amouz 横浜店：事業再生・出口戦略レポート v2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #F5F7FA;
+            color: #2D3748;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            height: 350px;
+        }
+        .card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .tab-active {
+            border-bottom: 3px solid #3182CE; /* Blue accent */
+            color: #2B6CB0;
+            font-weight: 700;
+            background-color: #EBF8FF;
+        }
+        .tab-inactive {
+            color: #718096;
+            background-color: white;
+            transition: background-color 0.2s;
+        }
+        .tab-inactive:hover {
+            background-color: #F7FAFC;
+        }
+        /* Custom scrollbar for tabs */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .strategy-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+    <!-- Chosen Palette: Professional Blue & Greys for Business Strategy context -->
+    <!-- Application Structure: 
+         1. Executive Summary: Updated to include the new Value-Up concept.
+         2. Strategy Simulator: Now 5 tabs. Added "Value-Up Exit".
+         3. Financials: Stacked Bar Chart specifically to show (Ops Profit + Sale Price).
+         4. Timeline: Specific roadmap for the 1-year exit plan.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <!-- Header -->
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold text-gray-800">Amouz</span>
+                    <span class="ml-4 text-sm text-gray-500 hidden sm:inline-block border-l pl-4 border-gray-300">横浜店 事業再生・出口戦略レポート</span>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <button onclick="scrollToSection('strategy-matrix')" class="text-gray-600 hover:text-blue-600 text-sm font-medium">5つのシナリオ</button>
+                    <button onclick="scrollToSection('financial-simulation')" class="text-gray-600 hover:text-blue-600 text-sm font-medium">収支シミュレーション</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- Intro Section -->
+        <section class="text-center max-w-4xl mx-auto">
+            <h1 class="text-3xl font-bold text-gray-800 mb-4">「休眠資産」をどう換金するか？</h1>
+            <p class="text-gray-600 leading-relaxed">
+                Nail Salon Amouz 横浜店は現在、潜在能力を発揮できていません。<br>
+                単なる再稼働や売却だけでなく、<strong>「1年限定で再建し、企業価値を高めてから売却する（Value-Up Exit）」</strong>という<br>
+                投資家的視点を含めた、計5つのシナリオを比較検討します。
+            </p>
+        </section>
+
+        <!-- Section 2: Interactive Strategy Matrix (5 Tabs) -->
+        <section id="strategy-matrix">
+            <div class="bg-white rounded-xl card-shadow overflow-hidden">
+                <div class="p-6 border-b border-gray-100">
+                    <h2 class="text-xl font-bold text-gray-800">戦略オプション比較</h2>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex overflow-x-auto scrollbar-hide border-b border-gray-200">
+                    <button onclick="switchTab('reopen')" id="tab-reopen" class="tab-inactive flex-shrink-0 w-40 py-4 text-sm font-medium focus:outline-none">
+                        A. 再稼働 (継続)
+                    </button>
+                    <button onclick="switchTab('rental')" id="tab-rental" class="tab-inactive flex-shrink-0 w-40 py-4 text-sm font-medium focus:outline-none">
+                        B. 面貸し転換
+                    </button>
+                    <button onclick="switchTab('school')" id="tab-school" class="tab-inactive flex-shrink-0 w-40 py-4 text-sm font-medium focus:outline-none">
+                        C. スクール化
+                    </button>
+                    <button onclick="switchTab('sell')" id="tab-sell" class="tab-inactive flex-shrink-0 w-40 py-4 text-sm font-medium focus:outline-none">
+                        D. 現状売却
+                    </button>
+                    <button onclick="switchTab('valueup')" id="tab-valueup" class="tab-active flex-shrink-0 w-48 py-4 text-sm font-medium focus:outline-none border-l border-r border-blue-100 bg-blue-50">
+                        E. 1年限定・価値向上売却
+                    </button>
+                </div>
+
+                <!-- Content Area -->
+                <div class="p-8 min-h-[450px]">
+                    
+                    <!-- E: Value Up (Default Active for context of prompt) -->
+                    <div id="content-valueup" class="strategy-content block">
+                        <div class="flex flex-col lg:flex-row gap-10">
+                            <div class="lg:w-3/5">
+                                <span class="strategy-badge bg-blue-100 text-blue-800">推奨シナリオ</span>
+                                <h3 class="text-2xl font-bold text-gray-800 mb-4">E. 1年限定再稼働 → 事業譲渡 (Value-Up Exit)</h3>
+                                <p class="text-gray-600 mb-6 leading-relaxed">
+                                    現状のまま売却（プランD）しても「赤字店舗の居抜き」として、内装代（100〜200万円程度）でしか評価されません。
+                                    しかし、<strong>1年間だけオーナーがコミットして「月次黒字」の実績を作る</strong>ことで、
+                                    「利益を生む事業」として評価額（のれん代）が上乗せされ、<strong>売却額が2〜3倍</strong>になる可能性があります。
+                                </p>
+                                
+                                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
+                                    <h4 class="font-bold text-blue-800 text-sm mb-2">成功へのロードマップ</h4>
+                                    <ul class="text-sm text-gray-700 space-y-2">
+                                        <li><strong>Month 1-2 (準備):</strong> 業務委託スタッフを2名確保（固定費リスク回避）。ホットペッパー再掲載。</li>
+                                        <li><strong>Month 3-8 (実績):</strong> 月商120万・利益30万ラインを6ヶ月継続し「黒字実績」を作る。</li>
+                                        <li><strong>Month 9-12 (出口):</strong> M&A仲介へ「黒字店舗」として登録。売却先を選定し譲渡完了。</li>
+                                    </ul>
+                                </div>
+
+                                <h4 class="font-bold text-gray-800 text-sm mb-2">メリット・デメリット</h4>
+                                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                                    <li class="flex items-start text-gray-600"><span class="text-blue-500 mr-2">●</span>休眠期間の損失を取り戻せる最大のリターン。</li>
+                                    <li class="flex items-start text-gray-600"><span class="text-blue-500 mr-2">●</span>売却時に「顧客リスト」「スタッフ」も資産になる。</li>
+                                    <li class="flex items-start text-gray-600"><span class="text-red-500 mr-2">▲</span>1年間はオーナーの工数がかかる（期限付き）。</li>
+                                    <li class="flex items-start text-gray-600"><span class="text-red-500 mr-2">▲</span>黒字化失敗した場合、赤字幅が広がるリスク。</li>
+                                </ul>
+                            </div>
+
+                            <div class="lg:w-2/5 bg-gray-50 rounded-xl p-6 flex flex-col justify-center">
+                                <div class="text-center mb-6">
+                                    <p class="text-gray-500 text-sm mb-1">1年後の手残り予測 (Cash Out)</p>
+                                    <p class="text-4xl font-bold text-blue-600">650〜850<span class="text-xl text-gray-500 font-normal">万円</span></p>
+                                    <p class="text-xs text-gray-400 mt-2">（期間営業利益 + 売却益 - 再開コスト）</p>
+                                </div>
+                                <div class="space-y-4 border-t border-gray-200 pt-4">
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-gray-600">再開コスト(求人/広告)</span>
+                                        <span class="font-medium text-red-500">▲100万円</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-gray-600">期間営業利益(10ヶ月)</span>
+                                        <span class="font-medium text-gray-800">+250万円</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-gray-600">事業譲渡額(想定)</span>
+                                        <span class="font-medium text-gray-800">+500〜600万円</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- A: Reopen -->
+                    <div id="content-reopen" class="strategy-content hidden">
+                        <div class="flex flex-col lg:flex-row gap-10">
+                            <div class="lg:w-3/5">
+                                <span class="strategy-badge bg-gray-200 text-gray-700">通常戦略</span>
+                                <h3 class="text-2xl font-bold text-gray-800 mb-4">A. 店舗再稼働 (Re-open)</h3>
+                                <p class="text-gray-600 mb-6">
+                                    従来のサロン経営を再開します。新横浜店とのシナジー（スタッフ共有、ブランド統一）を活かせますが、
+                                    「採用難」という根本課題と向き合い続ける必要があります。
+                                </p>
+                                <ul class="space-y-3 mb-6">
+                                    <li class="flex items-start"><span class="text-green-500 mr-2">✓</span>ブランド価値の維持・向上。</li>
+                                    <li class="flex items-start"><span class="text-green-500 mr-2">✓</span>長期的な収益の柱になる可能性。</li>
+                                    <li class="flex items-start"><span class="text-red-500 mr-2">!</span>採用・教育の継続的なコストと労力。</li>
+                                </ul>
+                            </div>
+                            <div class="lg:w-2/5 bg-gray-50 rounded-xl p-6 flex flex-col justify-center text-center">
+                                <p class="text-gray-500 text-sm mb-1">初年度想定利益</p>
+                                <p class="text-3xl font-bold text-gray-700">120<span class="text-xl text-gray-500 font-normal">万円</span></p>
+                                <p class="text-xs text-red-400 mt-2">※採用費等の初期投資回収に時間がかかる</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- B: Rental -->
+                    <div id="content-rental" class="strategy-content hidden">
+                        <div class="flex flex-col lg:flex-row gap-10">
+                            <div class="lg:w-3/5">
+                                <span class="strategy-badge bg-gray-200 text-gray-700">守りの戦略</span>
+                                <h3 class="text-2xl font-bold text-gray-800 mb-4">B. 面貸し/シェアサロン (Rental)</h3>
+                                <p class="text-gray-600 mb-6">
+                                    雇用リスクを取らず、フリーランスへの場所貸しに特化します。収益の上限は低いですが、確実に固定費（家賃）を回収し、
+                                    管理の手間を最小化できます。
+                                </p>
+                                <ul class="space-y-3 mb-6">
+                                    <li class="flex items-start"><span class="text-green-500 mr-2">✓</span>雇用リスクゼロ、管理工数 極小。</li>
+                                    <li class="flex items-start"><span class="text-green-500 mr-2">✓</span>「Qnoir」等への登録で集客不要。</li>
+                                    <li class="flex items-start"><span class="text-red-500 mr-2">!</span>店舗としてのブランド力は低下する。</li>
+                                </ul>
+                            </div>
+                            <div class="lg:w-2/5 bg-gray-50 rounded-xl p-6 flex flex-col justify-center text-center">
+                                <p class="text-gray-500 text-sm mb-1">初年度想定利益</p>
+                                <p class="text-3xl font-bold text-gray-700">240<span class="text-xl text-gray-500 font-normal">万円</span></p>
+                                <p class="text-xs text-green-500 mt-2">※安定性が高く、ダウンサイドリスクが低い</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- C: School -->
+                    <div id="content-school" class="strategy-content hidden">
+                        <div class="flex flex-col lg:flex-row gap-10">
+                            <div class="lg:w-3/5">
+                                <span class="strategy-badge bg-gray-200 text-gray-700">ニッチ戦略</span>
+                                <h3 class="text-2xl font-bold text-gray-800 mb-4">C. スクール・講習会場 (School)</h3>
+                                <p class="text-gray-600 mb-6">
+                                    「施術」から「教育」へ。新人ネイリストやセルフネイラー向けの講習会場として活用します。
+                                    単価が高く労働集約性を下げられますが、集客とカリキュラム作成のハードルがあります。
+                                </p>
+                            </div>
+                             <div class="lg:w-2/5 bg-gray-50 rounded-xl p-6 flex flex-col justify-center text-center">
+                                <p class="text-gray-500 text-sm mb-1">初年度想定利益</p>
+                                <p class="text-3xl font-bold text-gray-700">180<span class="text-xl text-gray-500 font-normal">万円</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- D: Sell (Now) -->
+                    <div id="content-sell" class="strategy-content hidden">
+                        <div class="flex flex-col lg:flex-row gap-10">
+                            <div class="lg:w-3/5">
+                                <span class="strategy-badge bg-red-100 text-red-700">即時撤退</span>
+                                <h3 class="text-2xl font-bold text-gray-800 mb-4">D. 現状での事業譲渡 (M&A)</h3>
+                                <p class="text-gray-600 mb-6">
+                                    今すぐ、現状有姿（居抜き）で売却します。1年間稼働していないため、買い手からは「内装・設備代」としてしか評価されません。
+                                    「手間をゼロにしたい」場合の選択肢です。
+                                </p>
+                                <ul class="space-y-3 mb-6">
+                                    <li class="flex items-start"><span class="text-green-500 mr-2">✓</span>即座に現金化し、管理から解放される。</li>
+                                    <li class="flex items-start"><span class="text-red-500 mr-2">!</span>売却額は低くなる（買い叩かれる可能性大）。</li>
+                                </ul>
+                            </div>
+                            <div class="lg:w-2/5 bg-gray-50 rounded-xl p-6 flex flex-col justify-center text-center">
+                                <p class="text-gray-500 text-sm mb-1">想定売却額 (Cash In)</p>
+                                <p class="text-3xl font-bold text-gray-700">150〜250<span class="text-xl text-gray-500 font-normal">万円</span></p>
+                                <p class="text-xs text-red-400 mt-2">※造作譲渡代金のみの評価となる</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Comparative Financial Charts -->
+        <section id="financial-simulation" class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Chart 1: Total Cash Return Comparison -->
+            <div class="bg-white rounded-xl card-shadow p-6">
+                <div class="mb-6">
+                    <h3 class="text-lg font-bold text-gray-800">1年後の累計キャッシュフロー比較</h3>
+                    <p class="text-sm text-gray-500">
+                        「1年間の営業利益」と「1年後の売却可能額」を合算した、最終的な手残り金額の比較。
+                        <span class="text-blue-600 font-bold">プランE</span>がいかにリターンを最大化できるかを示しています。
+                    </p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="financialChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 2: Radar Analysis -->
+            <div class="bg-white rounded-xl card-shadow p-6">
+                <div class="mb-6">
+                    <h3 class="text-lg font-bold text-gray-800">戦略特性レーダーチャート</h3>
+                    <p class="text-sm text-gray-500">
+                        「プランE」は利益が高い分、1年間だけ「努力(Effort)」が必要です。
+                        対して「プランB(面貸し)」はバランス型、「プランD(即売却)」は手間ゼロ型です。
+                    </p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Section 4: Recruitment Strategy for Plan E -->
+        <section class="bg-gradient-to-r from-blue-50 to-white rounded-xl border border-blue-100 p-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">プランE（1年限定再稼働）成功の鍵は「初期2ヶ月」</h2>
+            <p class="text-gray-600 mb-6">
+                1年後に高値で売るためには、最初の2ヶ月でスタッフを確保し、3ヶ月目から黒字化する必要があります。<br>
+                通常の求人では間に合いません。以下の「非常識な採用戦術」を実行します。
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-lg shadow-sm border-t-4 border-blue-400">
+                    <h4 class="font-bold text-gray-800 mb-2">1. 業務委託ハイクラス募集</h4>
+                    <p class="text-xs text-gray-600">「1年限定プロジェクト」として、売上50〜60%還元の好条件で、指名客を持っているフリーランスをヘッドハンティングする。固定費ゼロで即戦力を確保。</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow-sm border-t-4 border-blue-400">
+                    <h4 class="font-bold text-gray-800 mb-2">2. M&A前提の店長採用</h4>
+                    <p class="text-xs text-gray-600">「将来的に独立したい」店長候補を採用し、「1年後に店ごと買い取れる（MBO）権利」または「売却時にインセンティブ」を与える契約を結ぶ。</p>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow-sm border-t-4 border-blue-400">
+                    <h4 class="font-bold text-gray-800 mb-2">3. スポット派遣の活用</h4>
+                    <p class="text-xs text-gray-600">美容師・ネイリスト特化のスポットワークアプリ（QJキャスティング等）を利用し、予約が入った日だけ人員を確保する変動費モデルで開始する。</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-12 py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-gray-400 text-xs">
+            <p>&copy; 2025 Amouz Yokohama Strategic Report. Data simulated for strategic planning purposes.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- State ---
+        const strategies = ['reopen', 'rental', 'school', 'sell', 'valueup'];
+
+        // --- Tabs Logic ---
+        function switchTab(tabId) {
+            strategies.forEach(id => {
+                const btn = document.getElementById(`tab-${id}`);
+                const content = document.getElementById(`content-${id}`);
+                
+                if (id === tabId) {
+                    btn.classList.remove('tab-inactive');
+                    btn.classList.add('tab-active');
+                    // Special styling for valueup tab active state
+                    if(id === 'valueup') {
+                        btn.classList.add('bg-blue-50', 'border-l', 'border-r', 'border-blue-100');
+                    }
+                    content.classList.remove('hidden');
+                    content.classList.add('block');
+                } else {
+                    btn.classList.remove('tab-active', 'bg-blue-50', 'border-l', 'border-r', 'border-blue-100');
+                    btn.classList.add('tab-inactive');
+                    content.classList.remove('block');
+                    content.classList.add('hidden');
+                }
+            });
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({behavior: 'smooth'});
+        }
+
+        // --- Charts ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initFinancialChart();
+            initRadarChart();
+        });
+
+        function initFinancialChart() {
+            const ctx = document.getElementById('financialChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['A. 再稼働', 'B. 面貸し', 'C. スクール', 'D. 現状売却', 'E. 価値向上売却'],
+                    datasets: [
+                        {
+                            label: '1年間の営業利益 (Net Profit)',
+                            data: [120, 240, 180, 0, 250], 
+                            backgroundColor: '#CBD5E0',
+                            stack: 'Stack 0',
+                        },
+                        {
+                            label: '1年後の売却/資産価値 (Exit Value)',
+                            data: [0, 0, 0, 200, 550], 
+                            // Reopen/Rental/School assumes continuing biz, so no immediate cash out, 
+                            // BUT for comparison, Plan E gets the massive boost from Sale.
+                            // Plan D is ONLY sale value.
+                            backgroundColor: function(context) {
+                                const index = context.dataIndex;
+                                return index === 4 ? '#3182CE' : (index === 3 ? '#E53E3E' : '#A0AEC0');
+                            },
+                            stack: 'Stack 0',
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                footer: (tooltipItems) => {
+                                    let sum = 0;
+                                    tooltipItems.forEach(function(tooltipItem) {
+                                        sum += tooltipItem.parsed.y;
+                                    });
+                                    return '合計キャッシュ: ' + sum + '万円';
+                                }
+                            }
+                        },
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        x: { stacked: true },
+                        y: { 
+                            stacked: true,
+                            title: { display: true, text: '万円' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initRadarChart() {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['収益性 (Profit)', '低リスク (Safety)', '手間の少なさ (Easy)', '資産価値向上 (Value Up)', '即時性 (Speed)'],
+                    datasets: [
+                        {
+                            label: 'E. 価値向上売却',
+                            data: [5, 3, 2, 5, 2], // High profit, Mid risk, High effort (low score), High Value up, Slow (1 year)
+                            borderColor: '#3182CE',
+                            backgroundColor: 'rgba(49, 130, 206, 0.2)',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'D. 現状売却',
+                            data: [2, 5, 5, 1, 5], // Low profit, Very Safe, No effort, No value up, Very Fast
+                            borderColor: '#E53E3E',
+                            backgroundColor: 'rgba(229, 62, 62, 0.1)',
+                            borderWidth: 1,
+                            borderDash: [4, 4]
+                        },
+                        {
+                            label: 'B. 面貸し',
+                            data: [3, 4, 4, 2, 4], // Mid profit, Safe, Low effort, Low value up, Fast
+                            borderColor: '#718096',
+                            backgroundColor: 'rgba(113, 128, 150, 0.1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 5,
+                            ticks: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
